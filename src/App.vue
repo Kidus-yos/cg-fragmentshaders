@@ -25,7 +25,7 @@ let data = reactive({
         {id: 'fisheye', name: 'Fish Eye', selected: false},
         {id: 'ripple', name: 'Ripple', selected: false},
         {id: 'toon', name: 'Toonify', selected: false},
-        {id: 'custom', name: 'Custom', selected: false}
+        {id: 'custom', name: 'Night Vision', selected: false}
     ],
     materials: {},
     selected_texture: 'video',
@@ -37,7 +37,7 @@ let data = reactive({
 function createShaderMaterial(shader, scene) {
     let material = new ShaderMaterial(shader, scene, BASE_URL + 'shaders/' + shader, {
         attributes: ['position', 'uv'],
-        uniforms: ['worldViewProjection'],
+        uniforms: ['worldViewProjection', 'time'],
         samplers: ['image']
     }, false);
     material.backFaceCulling = false;
@@ -147,7 +147,7 @@ onMounted(() => {
     data.materials.custom = createShaderMaterial('custom', data.scene);
 
     // Create video textures
-    data.textures.video = new VideoTexture('video', BASE_URL + 'videos/dm_vector.mp4', data.scene, false,
+    data.textures.video = new VideoTexture('video', BASE_URL + 'videos/night_street.mp4', data.scene, false,
                                            false, VideoTexture.BILINEAR_SAMPLINGMODE, 
                                            {autoUpdateTexture: true, autoPlay: true, loop: true, muted: true});
 
@@ -190,6 +190,9 @@ onMounted(() => {
         if (data.filter !== rect.material.name) {
             rect.material = data.materials[data.filter];
         }
+
+        // Upload elapsed time (in seconds) to the current shader
+        data.materials[data.filter].setFloat('time', performance.now() / 1000.0);
 
         if (data.textures[data.selected_texture] !== null) {
             data.materials[data.filter].setTexture('image', data.textures[data.selected_texture]);
